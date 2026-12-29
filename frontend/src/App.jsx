@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   ShoppingBag,
@@ -12,7 +13,12 @@ import {
 } from "lucide-react";
 import "./style.css";
 
-const API = "http://localhost:5000/api";
+// BACKEND API URL
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
+const API = `${API_BASE_URL}/api`;
 
 const money = (n) => `₹${Number(n).toFixed(0)}`;
 
@@ -72,12 +78,15 @@ export default function App() {
   // LOAD MENU AND ORDERS
   async function loadData() {
     try {
-      const [m, o] = await Promise.all([request("/menu"), request("/orders")]);
+      const [m, o] = await Promise.all([
+        request("/menu"),
+        request("/orders"),
+      ]);
 
       setMenu(m);
       setOrders(o);
     } catch (error) {
-      setMessage(`${error.message}. Make sure backend is running.`);
+      setMessage(`${error.message}. Check your backend connection.`);
     } finally {
       setLoading(false);
     }
@@ -88,7 +97,10 @@ export default function App() {
   }, []);
 
   // CATEGORY FILTER
-  const categories = ["All", ...new Set(menu.map((item) => item.category))];
+  const categories = [
+    "All",
+    ...new Set(menu.map((item) => item.category)),
+  ];
 
   // SEARCH AND FILTER
   const visible = useMemo(() => {
@@ -101,9 +113,15 @@ export default function App() {
   }, [menu, search, category]);
 
   // CART CALCULATIONS
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
 
   // MESSAGE
   function notify(text) {
@@ -124,9 +142,9 @@ export default function App() {
         ? old.map((item) =>
             item.id === food.id
               ? { ...item, quantity: item.quantity + 1 }
-              : item,
+              : item
           )
-        : [...old, { ...food, quantity: 1 }],
+        : [...old, { ...food, quantity: 1 }]
     );
 
     notify(`${food.name} added to cart`);
@@ -137,9 +155,11 @@ export default function App() {
     setCart((old) =>
       old
         .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity + delta } : item,
+          item.id === id
+            ? { ...item, quantity: item.quantity + delta }
+            : item
         )
-        .filter((item) => item.quantity > 0),
+        .filter((item) => item.quantity > 0)
     );
   }
 
@@ -260,7 +280,9 @@ export default function App() {
         body: JSON.stringify({ status }),
       });
 
-      setOrders((old) => old.map((item) => (item.id === id ? updated : item)));
+      setOrders((old) =>
+        old.map((item) => (item.id === id ? updated : item))
+      );
 
       notify("Order status updated");
     } catch (error) {
@@ -287,6 +309,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+
       {/* NAVIGATION */}
       <header className="topbar">
         <a
@@ -335,7 +358,9 @@ export default function App() {
           <>
             <section className="hero">
               <div className="hero-copy">
-                <span className="eyebrow">FRESHLY MADE • JUST FOR YOU</span>
+                <span className="eyebrow">
+                  FRESHLY MADE • JUST FOR YOU
+                </span>
 
                 <h1>
                   Your cravings.
@@ -363,15 +388,21 @@ export default function App() {
               <div className="hero-art">
                 <div className="hero-circle"></div>
                 <span className="hero-food">🍕</span>
-                <span className="float-chip chip-one">Fresh & tasty ✨</span>
-                <span className="float-chip chip-two">Made with love ♡</span>
+                <span className="float-chip chip-one">
+                  Fresh & tasty ✨
+                </span>
+                <span className="float-chip chip-two">
+                  Made with love ♡
+                </span>
               </div>
             </section>
 
             <section id="food-menu" className="menu-section">
               <div className="section-heading">
                 <div>
-                  <span className="eyebrow">WHAT ARE YOU IN THE MOOD FOR?</span>
+                  <span className="eyebrow">
+                    WHAT ARE YOU IN THE MOOD FOR?
+                  </span>
 
                   <h2>Explore our menu</h2>
                 </div>
@@ -467,7 +498,9 @@ export default function App() {
         ) : (
           /* ORDER MANAGEMENT */
           <section className="orders-section">
-            <span className="eyebrow">YOUR CRAVE CART ACTIVITY</span>
+            <span className="eyebrow">
+              YOUR CRAVE CART ACTIVITY
+            </span>
 
             <h2>Order management</h2>
 
@@ -481,7 +514,10 @@ export default function App() {
                 <h3>No orders yet</h3>
                 <p>Your placed orders will appear here.</p>
 
-                <button className="primary-btn" onClick={() => setTab("menu")}>
+                <button
+                  className="primary-btn"
+                  onClick={() => setTab("menu")}
+                >
                   Browse menu
                 </button>
               </div>
@@ -497,7 +533,9 @@ export default function App() {
 
                         <h3>{order.customerName}</h3>
 
-                        <p>{new Date(order.createdAt).toLocaleString()}</p>
+                        <p>
+                          {new Date(order.createdAt).toLocaleString()}
+                        </p>
                       </div>
 
                       <strong>{money(order.total)}</strong>
@@ -564,7 +602,9 @@ export default function App() {
           crave<span>cart</span>
         </div>
 
-        <p>Made for food lovers. © {new Date().getFullYear()} CraveCart</p>
+        <p>
+          Made for food lovers. © {new Date().getFullYear()} CraveCart
+        </p>
 
         <span>Fresh bites. Happy vibes.</span>
       </footer>
@@ -585,7 +625,9 @@ export default function App() {
               <div>
                 <span className="eyebrow">MENU MANAGEMENT</span>
 
-                <h2>{editing ? "Edit food item" : "Add a food item"}</h2>
+                <h2>
+                  {editing ? "Edit food item" : "Add a food item"}
+                </h2>
               </div>
 
               <button
@@ -604,7 +646,9 @@ export default function App() {
                 minLength="2"
                 maxLength="50"
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, name: e.target.value })
+                }
                 placeholder="e.g. Paneer Tikka Wrap"
               />
             </label>
@@ -630,7 +674,9 @@ export default function App() {
                   min="1"
                   max="10000"
                   value={form.price}
-                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, price: e.target.value })
+                  }
                   placeholder="159"
                 />
               </label>
@@ -655,7 +701,9 @@ export default function App() {
               <input
                 required
                 value={form.image}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, image: e.target.value })
+                }
                 placeholder="/images/paneer-wrap.jpg"
               />
               <small className="field-hint">
@@ -689,7 +737,10 @@ export default function App() {
                 </h2>
               </div>
 
-              <button className="close-btn" onClick={() => setCheckout(false)}>
+              <button
+                className="close-btn"
+                onClick={() => setCheckout(false)}
+              >
                 <X />
               </button>
             </div>
@@ -731,19 +782,25 @@ export default function App() {
                         <small>{money(item.price)} each</small>
 
                         <div className="qty">
-                          <button onClick={() => changeQty(item.id, -1)}>
+                          <button
+                            onClick={() => changeQty(item.id, -1)}
+                          >
                             <Minus size={13} />
                           </button>
 
                           <b>{item.quantity}</b>
 
-                          <button onClick={() => changeQty(item.id, 1)}>
+                          <button
+                            onClick={() => changeQty(item.id, 1)}
+                          >
                             <Plus size={13} />
                           </button>
                         </div>
                       </div>
 
-                      <strong>{money(item.price * item.quantity)}</strong>
+                      <strong>
+                        {money(item.price * item.quantity)}
+                      </strong>
                     </div>
                   ))}
                 </div>
@@ -762,7 +819,10 @@ export default function App() {
 
                 {/* CUSTOMER DETAILS */}
                 {checkout === "form" && (
-                  <form className="checkout-form" onSubmit={placeOrder}>
+                  <form
+                    className="checkout-form"
+                    onSubmit={placeOrder}
+                  >
                     <h3>Delivery details</h3>
 
                     <label>
